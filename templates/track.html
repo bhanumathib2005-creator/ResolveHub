@@ -1,0 +1,115 @@
+{% extends "base_portal.html" %}
+{% from "base.html" import status_badge %}
+
+{% block title %}Track Grievance | ResolveHub{% endblock %}
+{% block page_title %}Track Grievance{% endblock %}
+
+{% block portal_content %}
+<div class="page-header animate-in">
+    <div>
+        <h1>Track a Complaint</h1>
+        <p class="page-header-subtitle">
+            {% if current_user.role == 'admin' %}
+                Look up any complaint in the system by its Complaint ID.
+            {% else %}
+                Enter your Complaint ID to check status, assignee, and admin response.
+            {% endif %}
+        </p>
+    </div>
+    <a href="{{ url_for('submit_complaint') }}" class="btn btn-primary">Submit New Complaint</a>
+</div>
+
+<section class="card animate-in delay-1" style="margin-bottom: 1.5rem;">
+    <form action="{{ url_for('track_complaint') }}" method="GET" class="form-grid">
+        <div class="form-group">
+            <label for="code" class="form-label">Complaint ID</label>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+                <input
+                    type="text"
+                    id="code"
+                    name="code"
+                    class="form-control mono-code"
+                    style="flex: 1; min-width: 220px;"
+                    value="{{ code }}"
+                    placeholder="e.g. RH-2026-A4K9X2"
+                    required
+                >
+                <button type="submit" class="btn btn-primary">Search Status</button>
+            </div>
+        </div>
+    </form>
+</section>
+
+{% if searched %}
+    {% if complaint %}
+        <section class="card animate-in delay-2">
+            <div class="panel-header">
+                <div>
+                    <span class="mono-code" style="color: var(--primary);">{{ complaint.tracking_code }}</span>
+                    <h2 style="margin-top: 0.3rem;">{{ complaint.title }}</h2>
+                </div>
+                {{ status_badge(complaint.status) }}
+            </div>
+
+            <div class="detail-meta-list">
+                <div>
+                    <span class="detail-meta-label">Category</span>
+                    <strong>{{ complaint.category }}</strong>
+                </div>
+                <div>
+                    <span class="detail-meta-label">Location</span>
+                    <strong>{{ complaint.location if complaint.location else 'Not specified' }}</strong>
+                </div>
+                <div>
+                    <span class="detail-meta-label">Assigned To</span>
+                    <span class="assignee-pill">{{ complaint.assigned_to }}</span>
+                </div>
+                <div>
+                    <span class="detail-meta-label">Submitted By</span>
+                    <strong>{{ complaint.owner_name }}</strong>
+                </div>
+                <div>
+                    <span class="detail-meta-label">Created On</span>
+                    <strong class="tabular-nums">{{ complaint.created_at }}</strong>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 1.25rem;">
+                <div class="form-label" style="margin-bottom: 0.35rem;">Description</div>
+                <p class="detail-description">{{ complaint.description }}</p>
+            </div>
+
+            {% if complaint.admin_response %}
+                <div class="alert alert-success" style="margin-bottom: 1.25rem;">
+                    <div>
+                        <strong>Admin Response:</strong> {{ complaint.admin_response }}
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="hero-cta-row" style="margin-bottom: 0;">
+                <a href="{{ url_for('complaint_detail', tracking_code=complaint.tracking_code) }}" class="btn btn-primary">
+                    Open Full Details
+                </a>
+                <button type="button" class="btn btn-secondary" data-copy-code="{{ complaint.tracking_code }}">
+                    <span data-copy-label>Copy Complaint ID</span>
+                </button>
+            </div>
+        </section>
+    {% else %}
+        <section class="card empty-state animate-in delay-2">
+            <div class="empty-state-icon">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="7"/>
+                    <path d="m20 20-3.5-3.5"/>
+                </svg>
+            </div>
+            <h3>No accessible complaint found for "{{ code }}"</h3>
+            <p>Check the Complaint ID and try again, or view your submissions on the dashboard.</p>
+            <a href="{{ url_for('admin_dashboard' if current_user.role == 'admin' else 'dashboard') }}" class="btn btn-secondary">
+                Back to Dashboard
+            </a>
+        </section>
+    {% endif %}
+{% endif %}
+{% endblock %}

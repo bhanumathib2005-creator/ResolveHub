@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In | ResolveHub{% endblock %}
+
+{% block layout %}
+<div class="auth-shell">
+    <header class="landing-header">
+        <div class="container landing-nav">
+            <a href="{{ url_for('home') }}" class="brand-lockup">
+                <span class="brand-mark">RH</span>
+                <span>ResolveHub</span>
+            </a>
+            <div class="landing-links is-open" style="display: flex; width: auto; flex-direction: row; padding-bottom: 0;">
+                <a href="{{ url_for('home') }}" class="landing-link">Overview</a>
+                <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Create Account</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="auth-main">
+        <div class="auth-card animate-in">
+            <div class="auth-header">
+                <h1>Sign in to ResolveHub</h1>
+                <p>Access your grievance portal, track IDs, or manage resolutions.</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-stack" role="status" aria-live="polite">
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ 'success' if category == 'success' else 'error' }}">
+                                <span>{{ message }}</span>
+                                <button type="button" class="alert-close" data-dismiss-alert aria-label="Dismiss">&times;</button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <form action="{{ url_for('login') }}" method="POST" class="form-grid">
+                <input type="hidden" name="next" value="{{ next_url }}">
+
+                <div class="form-group">
+                    <label for="email" class="form-label">Email Address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        class="form-control"
+                        value="{{ email }}"
+                        placeholder="you@college.edu"
+                        required
+                        autofocus
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        class="form-control"
+                        placeholder="Enter your password"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+                    Sign In
+                </button>
+            </form>
+
+            <div class="demo-admin-box">
+                <strong>Default Admin Login:</strong><br>
+                Email: <span class="mono-code">admin@resolvehub.edu</span> &bull;
+                Password: <span class="mono-code">Admin@123</span>
+            </div>
+
+            <div class="auth-footer-note">
+                New to ResolveHub? <a href="{{ url_for('register') }}">Create a user account</a>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

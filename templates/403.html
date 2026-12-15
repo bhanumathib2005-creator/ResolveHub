@@ -1,0 +1,21 @@
+{% extends "base_portal.html" %}
+
+{% block title %}Access Denied | ResolveHub{% endblock %}
+{% block page_title %}Access Denied (403){% endblock %}
+
+{% block portal_content %}
+<section class="card empty-state animate-in">
+    <div class="empty-state-icon" style="background-color: var(--status-rejected-bg); color: var(--status-rejected-text);">
+        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>
+            <path d="m15 9-6 6M9 9l6 6"/>
+        </svg>
+    </div>
+    <h1>Access Denied (403)</h1>
+    <p>You do not have permission to view or modify this resource. Admin routes are restricted to administrators.</p>
+    <div class="hero-cta-row" style="justify-content: center; margin-bottom: 0;">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Go to My Complaints</a>
+        <a href="{{ url_for('home') }}" class="btn btn-secondary">Back to Home</a>
+    </div>
+</section>
+{% endblock %}

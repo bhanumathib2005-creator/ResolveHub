@@ -1,0 +1,200 @@
+{% extends "base_portal.html" %}
+{% from "base.html" import status_badge %}
+
+{% block title %}User Dashboard | ResolveHub{% endblock %}
+{% block page_title %}User Dashboard{% endblock %}
+
+{% block portal_content %}
+<div class="page-header animate-in">
+    <div>
+        <h1>Welcome, {{ current_user.full_name }}!</h1>
+        <p class="page-header-subtitle">
+            Track your submitted complaints, monitor live progress, or file a new grievance.
+        </p>
+    </div>
+    <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+        <a href="{{ url_for('track_complaint') }}" class="btn btn-secondary">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="7"/>
+                <path d="m20 20-3.5-3.5"/>
+            </svg>
+            <span>Track Complaint</span>
+        </a>
+        <a href="{{ url_for('submit_complaint') }}" class="btn btn-primary">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 5v14M5 12h14"/>
+            </svg>
+            <span>Submit New Complaint</span>
+        </a>
+    </div>
+</div>
+
+<section class="kpi-grid animate-in delay-1" aria-label="My Complaint Summary">
+    <div class="kpi-card card-hover">
+        <div>
+            <div class="kpi-label">Total Complaints</div>
+            <div class="kpi-value tabular-nums">{{ stats.total }}</div>
+        </div>
+        <div class="kpi-icon kpi-icon-slate">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/>
+                <path d="M14 2v6h6"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="kpi-card card-hover">
+        <div>
+            <div class="kpi-label">Pending Complaints</div>
+            <div class="kpi-value tabular-nums">{{ stats.pending }}</div>
+        </div>
+        <div class="kpi-icon kpi-icon-amber">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 8v4l2.5 2.5"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="kpi-card card-hover">
+        <div>
+            <div class="kpi-label">In Progress Complaints</div>
+            <div class="kpi-value tabular-nums">{{ stats.in_progress }}</div>
+        </div>
+        <div class="kpi-icon kpi-icon-blue">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="kpi-card card-hover">
+        <div>
+            <div class="kpi-label">Resolved Complaints</div>
+            <div class="kpi-value tabular-nums">{{ stats.resolved }}</div>
+        </div>
+        <div class="kpi-icon kpi-icon-green">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 6 9 17l-5-5"/>
+            </svg>
+        </div>
+    </div>
+</section>
+
+<section class="card filter-card animate-in delay-2">
+    <form action="{{ url_for('dashboard') }}" method="GET" class="filter-form">
+        <div class="form-group">
+            <label for="q" class="form-label">Search My Complaints</label>
+            <input
+                type="text"
+                id="q"
+                name="q"
+                class="form-control"
+                value="{{ search_query }}"
+                placeholder="Complaint ID, title, or location..."
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="status" class="form-label">Status</label>
+            <select id="status" name="status" class="form-control">
+                <option value="">All Statuses</option>
+                {% for status in statuses %}
+                    <option value="{{ status }}" {% if selected_status == status %}selected{% endif %}>
+                        {{ status }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="category" class="form-label">Category</label>
+            <select id="category" name="category" class="form-control">
+                <option value="">All Categories</option>
+                {% for category in categories %}
+                    <option value="{{ category }}" {% if selected_category == category %}selected{% endif %}>
+                        {{ category }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            {% if selected_status or selected_category or search_query %}
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Reset</a>
+            {% endif %}
+        </div>
+    </form>
+</section>
+
+<section class="card table-card animate-in delay-3">
+    <div class="table-header-bar">
+        <h2>Recent Complaints ({{ complaints|length }})</h2>
+    </div>
+
+    {% if complaints %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Complaint ID</th>
+                    <th>Title &amp; Location</th>
+                    <th>Category</th>
+                    <th>Assigned To</th>
+                    <th>Status</th>
+                    <th>Submitted</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in complaints %}
+                    <tr>
+                        <td data-label="Complaint ID">
+                            <span class="mono-code">{{ item.tracking_code }}</span>
+                        </td>
+                        <td data-label="Title & Location">
+                            <span class="complaint-title-cell">{{ item.title }}</span>
+                            <span class="complaint-meta-sub">
+                                {{ item.location if item.location else 'Location not specified' }}
+                            </span>
+                        </td>
+                        <td data-label="Category">{{ item.category }}</td>
+                        <td data-label="Assigned To">
+                            <span class="assignee-pill">{{ item.assigned_to }}</span>
+                        </td>
+                        <td data-label="Status">
+                            {{ status_badge(item.status) }}
+                        </td>
+                        <td data-label="Submitted" class="complaint-meta-sub tabular-nums">
+                            {{ item.created_at[:10] if item.created_at else '' }}
+                        </td>
+                        <td data-label="Action">
+                            <a href="{{ url_for('complaint_detail', tracking_code=item.tracking_code) }}" class="btn btn-secondary btn-sm">
+                                View
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/>
+                    <path d="M14 2v6h6"/>
+                </svg>
+            </div>
+            {% if selected_status or selected_category or search_query %}
+                <h3>No matching complaints found</h3>
+                <p>Try clearing your active filters or searching with another keyword.</p>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Clear Filters</a>
+            {% else %}
+                <h3>You haven't submitted any complaints yet</h3>
+                <p>Click below to submit your first complaint and receive a unique tracking ID.</p>
+                <a href="{{ url_for('submit_complaint') }}" class="btn btn-primary">Submit New Complaint</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,163 @@
+{% extends "base_portal.html" %}
+{% from "base.html" import status_badge %}
+
+{% block title %}{{ complaint.tracking_code }} | ResolveHub{% endblock %}
+{% block page_title %}Complaint {{ complaint.tracking_code }}{% endblock %}
+
+{% block portal_content %}
+{% if request.args.get('submitted') == '1' %}
+    <section class="card animate-in" style="margin-bottom: 1.25rem; border-color: var(--status-resolved-border); background-color: #f6fef9;">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
+            <div>
+                <div class="form-label" style="color: var(--status-resolved-text);">Complaint Registered Successfully</div>
+                <p style="color: var(--text-secondary); font-size: 0.92rem; margin-top: 0.2rem;">
+                    Save your unique Complaint ID to track updates anytime:
+                    <strong class="mono-code" style="color: var(--primary); font-size: 1rem;">{{ complaint.tracking_code }}</strong>
+                </p>
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <button type="button" class="btn btn-secondary btn-sm" data-copy-code="{{ complaint.tracking_code }}">
+                    <span data-copy-label>Copy Complaint ID</span>
+                </button>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-sm">Go to Dashboard</a>
+            </div>
+        </div>
+    </section>
+{% endif %}
+
+<div class="page-header animate-in">
+    <div>
+        <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+            <span class="mono-code" style="color: var(--primary); font-size: 0.95rem;">{{ complaint.tracking_code }}</span>
+            {{ status_badge(complaint.status) }}
+            <span class="priority-tag priority-{{ complaint.priority|lower }}">{{ complaint.priority }} Priority</span>
+        </div>
+        <h1 style="margin-top: 0.5rem;">{{ complaint.title }}</h1>
+    </div>
+
+    <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+        <button type="button" class="btn btn-secondary btn-sm" data-copy-code="{{ complaint.tracking_code }}">
+            <span data-copy-label>Copy ID</span>
+        </button>
+        <a
+            href="{{ url_for('admin_dashboard' if current_user.role == 'admin' else 'dashboard') }}"
+            class="btn btn-secondary btn-sm"
+        >
+            Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<div class="detail-grid">
+    <section class="card animate-in delay-1">
+        <h2 style="font-size: 1.05rem;">Grievance Details</h2>
+
+        <div class="detail-meta-list">
+            <div>
+                <span class="detail-meta-label">Category</span>
+                <strong>{{ complaint.category }}</strong>
+            </div>
+            <div>
+                <span class="detail-meta-label">Location</span>
+                <strong>{{ complaint.location if complaint.location else 'Not specified' }}</strong>
+            </div>
+            <div>
+                <span class="detail-meta-label">Submitted By</span>
+                <strong>{{ complaint.owner_name }}</strong>
+                <div class="complaint-meta-sub">{{ complaint.owner_email }}</div>
+            </div>
+            <div>
+                <span class="detail-meta-label">Assigned To</span>
+                <span class="assignee-pill">{{ complaint.assigned_to }}</span>
+            </div>
+            <div>
+                <span class="detail-meta-label">Submitted At</span>
+                <strong class="tabular-nums">{{ complaint.created_at }}</strong>
+            </div>
+        </div>
+
+        <div style="margin-bottom: 1.25rem;">
+            <div class="form-label" style="margin-bottom: 0.4rem;">Full Description</div>
+            <p class="detail-description">{{ complaint.description }}</p>
+        </div>
+
+        <div style="padding-top: 1rem; border-top: 1px solid var(--border);">
+            <div class="form-label" style="margin-bottom: 0.45rem;">Official Admin Response</div>
+            {% if complaint.admin_response %}
+                <div class="alert alert-success" style="margin-bottom: 0;">
+                    <span>{{ complaint.admin_response }}</span>
+                </div>
+            {% else %}
+                <p class="form-hint">No admin response has been posted yet.</p>
+            {% endif %}
+        </div>
+    </section>
+
+    {% if current_user.role == 'admin' %}
+        <aside class="card animate-in delay-2">
+            <h2 style="font-size: 1.05rem; margin-bottom: 0.35rem;">Admin Resolution Controls</h2>
+            <p class="form-hint" style="margin-bottom: 1.1rem;">Update status, assign to a team/admin, and post an official response.</p>
+
+            <form action="{{ url_for('admin_update_complaint', tracking_code=complaint.tracking_code) }}" method="POST" class="form-grid">
+                <div class="form-group">
+                    <label for="status" class="form-label">Complaint Status</label>
+                    <select id="status" name="status" class="form-control" required>
+                        {% for status in statuses %}
+                            <option value="{{ status }}" {% if complaint.status == status %}selected{% endif %}>
+                                {{ status }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="assigned_admin_id" class="form-label">Assign to Administrator</label>
+                    <select id="assigned_admin_id" name="assigned_admin_id" class="form-control">
+                        <option value="">Unassigned</option>
+                        {% for admin in admins %}
+                            <option
+                                value="{{ admin.id }}"
+                                {% if complaint.assigned_admin_id == admin.id or (not complaint.assigned_admin_id and complaint.assigned_to == admin.full_name) %}selected{% endif %}
+                            >
+                                {{ admin.full_name }} ({{ admin.email }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="admin_response" class="form-label">Admin Response</label>
+                    <textarea
+                        id="admin_response"
+                        name="admin_response"
+                        class="form-control"
+                        style="min-height: 120px;"
+                        placeholder="Write action taken, next steps, or resolution summary..."
+                    >{{ complaint.admin_response }}</textarea>
+                    <span class="form-hint">Required when marking status as Resolved.</span>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Save Admin Update</button>
+            </form>
+        </aside>
+    {% else %}
+        <aside class="card animate-in delay-2">
+            <h2 style="font-size: 1.05rem; margin-bottom: 0.75rem;">Status Timeline Info</h2>
+            <div class="form-grid" style="gap: 0.85rem;">
+                <div>
+                    <div class="form-label">Current Status</div>
+                    <div style="margin-top: 0.35rem;">{{ status_badge(complaint.status) }}</div>
+                </div>
+                <div>
+                    <div class="form-label">Assigned Handler</div>
+                    <div style="margin-top: 0.35rem;"><span class="assignee-pill">{{ complaint.assigned_to }}</span></div>
+                </div>
+                <div>
+                    <div class="form-label">Last Updated</div>
+                    <div class="form-hint tabular-nums">{{ complaint.updated_at }}</div>
+                </div>
+            </div>
+        </aside>
+    {% endif %}
+</div>
+{% endblock %}

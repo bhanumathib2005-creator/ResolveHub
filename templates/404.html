@@ -1,0 +1,27 @@
+{% extends "base_portal.html" %}
+
+{% block title %}{{ error_title|default('Page Not Found') }} | ResolveHub{% endblock %}
+{% block page_title %}{{ error_title|default('Not Found') }}{% endblock %}
+
+{% block portal_content %}
+<section class="card empty-state animate-in">
+    <div class="empty-state-icon">
+        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 8v4M12 16h.01"/>
+        </svg>
+    </div>
+    <h1>{{ error_title|default('Record or Page Not Found') }}</h1>
+    <p>{{ error_message|default('The complaint ID or page you requested could not be found.') }}</p>
+    <div class="hero-cta-row" style="justify-content: center; margin-bottom: 0;">
+        {% if current_user %}
+            <a href="{{ url_for('admin_dashboard' if current_user.role == 'admin' else 'dashboard') }}" class="btn btn-primary">
+                Go to Dashboard
+            </a>
+        {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-primary">Sign In</a>
+        {% endif %}
+        <a href="{{ url_for('home') }}" class="btn btn-secondary">Back to Home</a>
+    </div>
+</section>
+{% endblock %}

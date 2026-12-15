@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% from "base.html" import status_badge %}
+
+{% block title %}ResolveHub – Online Complaint & Grievance Portal{% endblock %}
+{% block body_class %}landing-body{% endblock %}
+
+{% block layout %}
+<header class="landing-header">
+    <div class="container landing-nav">
+        <a href="{{ url_for('home') }}" class="brand-lockup">
+            <span class="brand-mark">RH</span>
+            <span>ResolveHub</span>
+        </a>
+
+        <button
+            type="button"
+            class="landing-menu-btn"
+            id="landingMenuBtn"
+            aria-label="Toggle navigation"
+            aria-expanded="false"
+            aria-controls="landingLinks"
+        >
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+        </button>
+
+        <nav class="landing-links" id="landingLinks" aria-label="Primary Navigation">
+            <a href="{{ url_for('home') }}" class="landing-link active">Overview</a>
+            {% if current_user %}
+                {% if current_user.role == 'admin' %}
+                    <a href="{{ url_for('admin_dashboard') }}" class="landing-link">Admin Console</a>
+                {% endif %}
+                <a href="{{ url_for('dashboard') }}" class="landing-link">My Dashboard</a>
+                <a href="{{ url_for('track_complaint') }}" class="landing-link">Track ID</a>
+                <a href="{{ url_for('submit_complaint') }}" class="btn btn-primary btn-sm">File Complaint</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="landing-link">Sign In</a>
+                <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Create Account</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+
+<main class="landing-main">
+    <section class="hero-section">
+        <div class="container hero-grid">
+            <div class="animate-in">
+                <div class="hero-eyebrow">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span>Campus Grievance &amp; Resolution Platform</span>
+                </div>
+                <h1 class="hero-title">
+                    Resolve campus issues <span>faster and transparently.</span>
+                </h1>
+                <p class="hero-copy">
+                    ResolveHub gives students, faculty, and administrators a role-protected
+                    portal to submit grievances, track progress by unique ID, and manage every resolution.
+                </p>
+
+                <div class="hero-cta-row">
+                    {% if current_user %}
+                        <a href="{{ url_for('submit_complaint') }}" class="btn btn-primary btn-lg">
+                            Submit a Complaint
+                        </a>
+                        <a
+                            href="{{ url_for('admin_dashboard' if current_user.role == 'admin' else 'dashboard') }}"
+                            class="btn btn-secondary btn-lg"
+                        >
+                            {{ 'Open Admin Console' if current_user.role == 'admin' else 'Open My Dashboard' }}
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">
+                            Register &amp; File Complaint
+                        </a>
+                        <a href="{{ url_for('login') }}" class="btn btn-secondary btn-lg">
+                            Sign In to Portal
+                        </a>
+                    {% endif %}
+                </div>
+
+                <form action="{{ url_for('track_complaint') }}" method="GET" class="quick-track-form">
+                    <input
+                        type="text"
+                        name="code"
+                        placeholder="Have a complaint ID? e.g. RH-2026-A4K9X2"
+                        aria-label="Complaint ID"
+                        required
+                    >
+                    <button type="submit" class="btn btn-primary btn-sm">Track Now</button>
+                </form>
+            </div>
+
+            <div class="hero-panel animate-in delay-1">
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">Live Portal Snapshot</div>
+                        <div class="complaint-meta-sub">Real-time SQLite database metrics</div>
+                    </div>
+                    <span class="live-pill">
+                        <span class="status-dot" aria-hidden="true"></span>
+                        Live DB
+                    </span>
+                </div>
+
+                <div class="mini-kpi-grid">
+                    <div class="mini-kpi">
+                        <span class="mini-kpi-label">Total Complaints</span>
+                        <span class="mini-kpi-value tabular-nums">{{ stats.total }}</span>
+                    </div>
+                    <div class="mini-kpi">
+                        <span class="mini-kpi-label">Pending Review</span>
+                        <span class="mini-kpi-value tabular-nums">{{ stats.pending }}</span>
+                    </div>
+                    <div class="mini-kpi">
+                        <span class="mini-kpi-label">In Progress</span>
+                        <span class="mini-kpi-value tabular-nums">{{ stats.in_progress }}</span>
+                    </div>
+                    <div class="mini-kpi">
+                        <span class="mini-kpi-label">Resolved</span>
+                        <span class="mini-kpi-value tabular-nums">{{ stats.resolved }}</span>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="complaint-meta-sub" style="margin-bottom: 0.5rem;">Tracked workflow statuses:</div>
+                    <div class="status-legend">
+                        {% for status in statuses %}
+                            {{ status_badge(status) }}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="landing-section">
+        <div class="container">
+            <div class="section-heading animate-in">
+                <h2>Built for accountability from submission to resolution</h2>
+                <p>Authenticated sessions, role-based access control, and persistent SQLite storage.</p>
+            </div>
+
+            <div class="features-grid">
+                <article class="card card-hover animate-in delay-1">
+                    <div class="feature-icon-box">
+                        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>
+                        </svg>
+                    </div>
+                    <h3 class="feature-card-title">Secure Accounts &amp; Roles</h3>
+                    <p class="feature-card-copy">
+                        Users register with hashed passwords and view only their own complaints; admins manage all queues securely.
+                    </p>
+                    <a href="{{ url_for('dashboard' if current_user else 'register') }}" class="feature-card-link">
+                        {{ 'Go to dashboard' if current_user else 'Create account' }} &rarr;
+                    </a>
+                </article>
+
+                <article class="card card-hover animate-in delay-2">
+                    <div class="feature-icon-box">
+                        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/>
+                            <path d="M14 2v6h6M12 18v-6M9 15h6"/>
+                        </svg>
+                    </div>
+                    <h3 class="feature-card-title">Unique Complaint IDs</h3>
+                    <p class="feature-card-copy">
+                        Every grievance receives a unique <span class="mono-code">RH-2026-XXXXXX</span> ID for fast lookup and tracking.
+                    </p>
+                    <a href="{{ url_for('submit_complaint' if current_user else 'login') }}" class="feature-card-link">
+                        {{ 'Submit complaint' if current_user else 'Sign in to submit' }} &rarr;
+                    </a>
+                </article>
+
+                <article class="card card-hover animate-in delay-3">
+                    <div class="feature-icon-box">
+                        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 6 9 17l-5-5"/>
+                        </svg>
+                    </div>
+                    <h3 class="feature-card-title">Assignment &amp; Responses</h3>
+                    <p class="feature-card-copy">
+                        Admins assign grievances to support teams, update status from Pending to Resolved, and publish official notes.
+                    </p>
+                    <a href="{{ url_for('admin_dashboard' if (current_user and current_user.role == 'admin') else 'track_complaint') }}" class="feature-card-link">
+                        {{ 'Open admin console' if (current_user and current_user.role == 'admin') else 'Track a complaint' }} &rarr;
+                    </a>
+                </article>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="landing-footer">
+    <div class="container footer-row">
+        <p>&copy; 2026 ResolveHub &mdash; Online Complaint &amp; Grievance Portal</p>
+        <p>Powered by Python Flask &amp; SQLite</p>
+    </div>
+</footer>
+{% endblock %}

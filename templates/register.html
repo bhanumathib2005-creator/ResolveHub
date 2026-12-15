@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Register | ResolveHub{% endblock %}
+
+{% block layout %}
+<div class="auth-shell">
+    <header class="landing-header">
+        <div class="container landing-nav">
+            <a href="{{ url_for('home') }}" class="brand-lockup">
+                <span class="brand-mark">RH</span>
+                <span>ResolveHub</span>
+            </a>
+            <div class="landing-links is-open" style="display: flex; width: auto; flex-direction: row; padding-bottom: 0;">
+                <a href="{{ url_for('home') }}" class="landing-link">Overview</a>
+                <a href="{{ url_for('login') }}" class="btn btn-secondary btn-sm">Sign In</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="auth-main">
+        <div class="auth-card animate-in">
+            <div class="auth-header">
+                <h1>Create your account</h1>
+                <p>Register to submit grievances and track updates in real time.</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-stack" role="status" aria-live="polite">
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ 'success' if category == 'success' else 'error' }}">
+                                <span>{{ message }}</span>
+                                <button type="button" class="alert-close" data-dismiss-alert aria-label="Dismiss">&times;</button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <form action="{{ url_for('register') }}" method="POST" class="form-grid">
+                <div class="form-group">
+                    <label for="full_name" class="form-label">Full Name</label>
+                    <input
+                        type="text"
+                        id="full_name"
+                        name="full_name"
+                        class="form-control"
+                        value="{{ form_data.full_name }}"
+                        placeholder="e.g. Aarav Sharma"
+                        minlength="2"
+                        required
+                        autofocus
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="email" class="form-label">Email Address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        class="form-control"
+                        value="{{ form_data.email }}"
+                        placeholder="e.g. aarav@college.edu"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        class="form-control"
+                        placeholder="Minimum 6 characters"
+                        minlength="6"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password" class="form-label">Confirm Password</label>
+                    <input
+                        type="password"
+                        id="confirm_password"
+                        name="confirm_password"
+                        class="form-control"
+                        placeholder="Re-enter your password"
+                        minlength="6"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+                    Create Account
+                </button>
+            </form>
+
+            <div class="auth-footer-note">
+                Already have an account? <a href="{{ url_for('login') }}">Sign in here</a>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}
