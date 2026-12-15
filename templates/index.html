@@ -34,6 +34,9 @@
                 <a href="{{ url_for('dashboard') }}" class="landing-link">My Dashboard</a>
                 <a href="{{ url_for('track_complaint') }}" class="landing-link">Track ID</a>
                 <a href="{{ url_for('submit_complaint') }}" class="btn btn-primary btn-sm">File Complaint</a>
+                <form action="{{ url_for('logout') }}" method="POST" style="margin: 0;">
+                    <button type="submit" class="btn btn-ghost btn-sm">Sign Out</button>
+                </form>
             {% else %}
                 <a href="{{ url_for('login') }}" class="landing-link">Sign In</a>
                 <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Create Account</a>
@@ -187,6 +190,65 @@
                         {{ 'Open admin console' if (current_user and current_user.role == 'admin') else 'Track a complaint' }} &rarr;
                     </a>
                 </article>
+            </div>
+
+            <div class="workflow-strip animate-in">
+                <div class="workflow-step-card">
+                    <span class="workflow-num">1</span>
+                    <div>
+                        <h3 style="font-size: 0.96rem; margin-bottom: 0.2rem;">Submit Grievance</h3>
+                        <p class="form-hint">File an issue with category and location to get a unique Complaint ID.</p>
+                    </div>
+                </div>
+                <div class="workflow-step-card">
+                    <span class="workflow-num">2</span>
+                    <div>
+                        <h3 style="font-size: 0.96rem; margin-bottom: 0.2rem;">Admin Review</h3>
+                        <p class="form-hint">Administrators triage incoming requests and assign the right handler.</p>
+                    </div>
+                </div>
+                <div class="workflow-step-card">
+                    <span class="workflow-num">3</span>
+                    <div>
+                        <h3 style="font-size: 0.96rem; margin-bottom: 0.2rem;">In Progress</h3>
+                        <p class="form-hint">Follow live status updates and team progress via your tracking timeline.</p>
+                    </div>
+                </div>
+                <div class="workflow-step-card">
+                    <span class="workflow-num">4</span>
+                    <div>
+                        <h3 style="font-size: 0.96rem; margin-bottom: 0.2rem;">Resolved</h3>
+                        <p class="form-hint">View the official admin response once your complaint is closed.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="landing-section" style="padding-top: 0;">
+        <div class="container">
+            <div class="cta-banner animate-in">
+                <div>
+                    <h2>Ready to submit or track a grievance?</h2>
+                    <p>Sign in to your ResolveHub workspace or create a free account in seconds.</p>
+                </div>
+                <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                    {% if current_user %}
+                        <a href="{{ url_for('submit_complaint') }}" class="btn btn-white btn-lg">
+                            Submit New Complaint
+                        </a>
+                        <a href="{{ url_for('admin_dashboard' if current_user.role == 'admin' else 'dashboard') }}" class="btn btn-secondary btn-lg">
+                            Open Dashboard
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('register') }}" class="btn btn-white btn-lg">
+                            Get Started
+                        </a>
+                        <a href="{{ url_for('login') }}" class="btn btn-secondary btn-lg">
+                            Sign In
+                        </a>
+                    {% endif %}
+                </div>
             </div>
         </div>
     </section>
