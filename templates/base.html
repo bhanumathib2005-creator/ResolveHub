@@ -6,6 +6,42 @@
     </span>
 {%- endmacro %}
 
+{% macro status_timeline(timeline) -%}
+<div class="timeline-wrapper" aria-label="Complaint status timeline">
+    <div class="timeline-header">
+        <span class="form-label">Status Timeline</span>
+        <span class="timeline-progress-text tabular-nums">{{ timeline.progress_pct }}% Complete</span>
+    </div>
+
+    <div class="timeline-progress-track" aria-hidden="true">
+        <div class="timeline-progress-fill" style="width: {{ timeline.progress_pct }}%;"></div>
+    </div>
+
+    <ol class="timeline-steps">
+        {% for step in timeline.steps %}
+            <li class="timeline-step is-{{ step.state }}">
+                <div class="timeline-node" aria-hidden="true">
+                    {% if step.state == 'completed' %}
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                            <path d="M20 6 9 17l-5-5"/>
+                        </svg>
+                    {% else %}
+                        <span>{{ step.number }}</span>
+                    {% endif %}
+                </div>
+                <div class="timeline-body">
+                    <div class="timeline-step-title">{{ step.number }}. {{ step.label }}</div>
+                    <p class="timeline-step-detail">{{ step.detail }}</p>
+                    {% if step.timestamp %}
+                        <span class="timeline-step-time tabular-nums">{{ step.timestamp }}</span>
+                    {% endif %}
+                </div>
+            </li>
+        {% endfor %}
+    </ol>
+</div>
+{%- endmacro %}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>

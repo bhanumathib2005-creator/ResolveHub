@@ -1,5 +1,5 @@
 {% extends "base_portal.html" %}
-{% from "base.html" import status_badge %}
+{% from "base.html" import status_badge, status_timeline %}
 
 {% block title %}{{ complaint.tracking_code }} | ResolveHub{% endblock %}
 {% block page_title %}Complaint {{ complaint.tracking_code }}{% endblock %}
@@ -81,14 +81,18 @@
             <p class="detail-description">{{ complaint.description }}</p>
         </div>
 
-        <div style="padding-top: 1rem; border-top: 1px solid var(--border);">
+        {{ status_timeline(timeline) }}
+
+        <div style="padding-top: 0.5rem;">
             <div class="form-label" style="margin-bottom: 0.45rem;">Official Admin Response</div>
             {% if complaint.admin_response %}
-                <div class="alert alert-success" style="margin-bottom: 0;">
+                <div class="response-box has-response">
                     <span>{{ complaint.admin_response }}</span>
                 </div>
             {% else %}
-                <p class="form-hint">No admin response has been posted yet.</p>
+                <div class="response-box">
+                    <p class="form-hint">No admin response has been posted yet.</p>
+                </div>
             {% endif %}
         </div>
     </section>

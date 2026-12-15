@@ -307,27 +307,113 @@ def submit_complaint():
     )
 
 
+def build_status_timeline(complaint):
+    """Build the 4-stage progress timeline from a complaint's SQLite state."""
+    status = complaint["status"]
+    assigned_to = complaint.get("assigned_to") or "Unassigned"
+    created_at = complaint.get("created_at") or ""
+    updated_at = complaint.get("updated_at") or ""
+
+    if status == "Resolved":
+        states = ["completed", "completed", "completed", "completed"]
+        progress_pct = 100
+    elif status == "In Progress":
+        states = ["completed", "completed", "active", "upcoming"]
+        progress_pct = 66
+    else:
+        # Pending: submitted is completed, Under Review is active
+        states = ["completed", "active", "upcoming", "upcoming"]
+        progress_pct = 33
+
+    review_note = (
+        f"Assigned to {assigned_to} for evaluation."
+        if assigned_to != "Unassigned"
+        else "Queued for administrator review and assignment."
+    )
+    progress_note = (
+        f"Actively being worked on by {assigned_to}."
+        if status in ("In Progress", "Resolved")
+        else "Pending active investigation."
+    )
+    resolved_note = (
+        f"Resolved ({updated_at})."
+        if status == "Resolved"
+        else "Awaiting final resolution and admin response."
+    )
+
+    return {
+        "progress_pct": progress_pct,
+        "steps": [
+            {
+                "number": 1,
+                "label": "Complaint Submitted",
+                "state": states[0],
+                "timestamp": created_at,
+                "detail": f"Registered under ID {complaint['tracking_code']}.",
+            },
+            {
+                "number": 2,
+                "label": "Under Review",
+                "state": states[1],
+                "timestamp": updated_at if states[1] == "completed" else "",
+                "detail": review_note,
+            },
+            {
+                "number": 3,
+                "label": "In Progress",
+                "state": states[2],
+                "timestamp": updated_at if status == "In Progress" else "",
+                "detail": progress_note,
+            },
+            {
+                "number": 4,
+                "label": "Resolved",
+                "state": states[3],
+                "timestamp": updated_at if status == "Resolved" else "",
+                "detail": resolved_note,
+            },
+        ],
+    }
+
+
 @app.route("/track")
 @login_required
 def track_complaint():
-    """Look up a complaint by ID (admins see any; users see only their own)."""
+    """Look up a complaint by ID with timeline; enforce user privacy."""
     code = request.args.get("code", "").strip().upper()
     complaint = None
+    timeline = None
     searched = bool(code)
+    access_denied = False
+
+    scope_user_id = None if g.user["role"] == "admin" else g.user["id"]
+    recent_complaints = get_complaints(user_id=scope_user_id)[:5]
 
     if code:
         candidate = get_complaint_by_code(code)
         if candidate:
             if g.user["role"] == "admin" or candidate["user_id"] == g.user["id"]:
                 complaint = candidate
+                timeline = build_status_timeline(complaint)
             else:
-                flash("You do not have permission to view that complaint ID.", "error")
+                access_denied = True
+                flash(
+                    "Access denied: you do not have permission to view another user's private complaint.",
+                    "error",
+                )
 
-    return render_template(
-        "track.html",
-        code=code,
-        complaint=complaint,
-        searched=searched,
+    status_code = 403 if access_denied else 200
+    return (
+        render_template(
+            "track.html",
+            code=code,
+            complaint=complaint,
+            timeline=timeline,
+            searched=searched,
+            access_denied=access_denied,
+            recent_complaints=recent_complaints,
+        ),
+        status_code,
     )
 
 
@@ -343,10 +429,12 @@ def complaint_detail(tracking_code):
         abort(403)
 
     admins = get_admin_users() if g.user["role"] == "admin" else []
+    timeline = build_status_timeline(complaint)
 
     return render_template(
         "complaint_detail.html",
         complaint=complaint,
+        timeline=timeline,
         statuses=ALLOWED_STATUSES,
         admins=admins,
     )
